@@ -1,5 +1,5 @@
 'use strict';
-const cacheName='school-offline-3.2:'+self.registration.scope;
+const cacheName='school-offline-3.8:'+self.registration.scope;
 function pageUrl(input){
   const u=new URL(input);
   if(u.origin!==self.location.origin||!u.href.startsWith(self.registration.scope))return null;
@@ -16,7 +16,7 @@ self.addEventListener('message',event=>{
       const response=await fetch(url,{cache:'reload'});
       if(!response.ok||!response.headers.get('content-type')?.includes('text/html'))throw Error();
       const html=await response.clone().text();
-      if(!html.includes("const APPVER='3.2';")||!html.includes('prepare-school-offline'))throw Error();
+      if(!html.includes("const APPVER='3.8';")||!html.includes('prepare-school-offline'))throw Error();
       await (await caches.open(cacheName)).put(url,response);port.postMessage(true);
     }catch(e){port.postMessage(!!await (await caches.open(cacheName)).match(url))}
   })());
