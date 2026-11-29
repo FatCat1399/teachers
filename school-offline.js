@@ -16,7 +16,7 @@ self.addEventListener('message',event=>{
       const response=await fetch(url,{cache:'reload'});
       if(!response.ok||!response.headers.get('content-type')?.includes('text/html'))throw Error();
       const html=await response.clone().text();
-      if(!html.includes("const APPVER='3.8';")||!html.includes('prepare-school-offline'))throw Error();
+      if(!/const APPVER='[0-9.]+';/.test(html)||!html.includes('prepare-school-offline'))throw Error();
       await (await caches.open(cacheName)).put(url,response);port.postMessage(true);
     }catch(e){port.postMessage(!!await (await caches.open(cacheName)).match(url))}
   })());
