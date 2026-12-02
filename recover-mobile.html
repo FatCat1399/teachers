@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>استعادة تحديث منصة الأداء المدرسي</title>
+<style>
+body { font: 1rem/1.7 system-ui, sans-serif; color: #123e44; background: #f5f8f8; }
+main { max-width: 36rem; margin: 12vh auto 0; padding: 1rem; }
+button, a { font: inherit; }
+button { background: #144e56; color: white; border: 0; border-radius: .5rem; padding: .6rem 1rem; }
+</style>
+<main>
+  <h1>استعادة تحديث المنصة</h1>
+  <p>تُحدّث هذه الصفحة نسخة المنصة المحفوظة في هذا المتصفح. تبقى سجلات المدرسة محفوظة.</p>
+  <button type="button" id="repair">تنزيل النسخة الحديثة</button>
+  <p id="status" role="status"></p>
+  <a id="open" href="./" hidden>فتح المنصة</a>
+</main>
+<script>
+const button = document.getElementById('repair');
+const statusEl = document.getElementById('status');
+const openApp = document.getElementById('open');
+const scope = new URL('./', location.href).href;
+const entry = new URL('index.html', scope);
+const minimum = '20261202.1005';
+
+function appInfo(html) {
+  return {
+    build: /const BUILD='(\d{8}\.\d{4})';/.exec(html)?.[1],
+    version: /const APPVER='([0-9.]+)';/.exec(html)?.[1],
+  };
+}
+
+button.onclick = async () => {
+  button.disabled = true;
+  openApp.hidden = true;
+  statusEl.textContent = 'جارٍ جلب النسخة المنشورة…';
+  try {
+    if (location.protocol !== 'https:' || !('caches' in window)) {
+      statusEl.textContent = 'افتح صفحة الاستعادة من رابط الموقع على الجوال.';
+      return;
+    }
+    const request = new URL(entry.href);
+    request.searchParams.set('u', Date.now());
+    const response = await fetch(request, {cache: 'no-store'});
+    if (!response.ok || !response.headers.get('content-type')?.includes('text/html')) {
+      statusEl.textContent = 'تعذّر فتح index.html المنشور. تحقق من اكتمال نشر الموقع.';
+      return;
+    }
+    const html = await response.text();
+    const {build, version} = appInfo(html);
+    if (!build || build < minimum || !version || !html.includes('prepare-school-offline')) {
+      statusEl.textContent = 'رابط الموقع يقدّم نسخة أقدم من 3.9.1 أو صفحة مختلفة. تحقق من ملفات النشر.';
+      return;
+    }
+    const cache = await caches.open('school-offline-3.8:' + scope);
+    for (const url of [scope, entry.href]) {
+      const current = await cache.match(url);
+      const savedBuild = current && appInfo(await current.text()).build;
+      if (savedBuild && savedBuild >= build) continue;
+      await cache.put(url, new Response(html, {headers: {'content-type': 'text/html; charset=utf-8'}}));
+    }
+    const registration = await navigator.serviceWorker?.getRegistration(scope);
+    registration?.update().catch(() => {});
+    statusEl.textContent = 'النسخة المنشورة ' + version + ' جاهزة. افتح المنصة من الزر أدناه.';
+    openApp.hidden = false;
+  } catch {
+    statusEl.textContent = 'تعذّر حفظ التحديث في هذا المتصفح. تحقق من الاتصال وحاول مرة أخرى.';
+  } finally {
+    button.disabled = false;
+  }
+};
+</script>
