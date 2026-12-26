@@ -4,7 +4,7 @@
  "description": "متابعة أداء المعلمين والإداريين",
  "lang": "ar",
  "dir": "rtl",
- "id": "./",
+ "id": "/school",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",

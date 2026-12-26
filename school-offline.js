@@ -3,7 +3,7 @@
 const scope = self.registration.scope;
 const cacheName = 'school-offline-3.8:' + scope;
 const indexUrl = new URL('index.html', scope).href;
-const recoveryBuild = '20261202.1005';
+const recoveryBuild = '20261207.1001';
 
 function pageUrl(input) {
   const url = new URL(input);
